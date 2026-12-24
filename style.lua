@@ -3,7 +3,7 @@
     Runs inside Silmaril (see the hook at the end of Silmaril.lua). It replaces
     drawing functions only: tracking, commands and window positions stay Silmaril's.
 
-    Silmaril is by Mirdain (GPL v2). This file is GPL v2 as well.
+    Silmaril is by Mirdain (GPL v2) and is not included here.
 ]]
 
 local FONT, FALLBACK_FONT = 'Grammara', 'Arial'

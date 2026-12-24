@@ -32,4 +32,4 @@ Delete everything from `-- EB2 style hook` down in `Silmaril.lua`.
 
 ## License
 
-GPL v2, the same as Silmaril.
+MIT. Silmaril itself is by Mirdain, under GPL v2.
