@@ -1,0 +1,9 @@
+-- EB2 style hook
+do
+    local style = loadfile(windower.addon_path .. '../SilmarilEB2/style.lua')
+        or loadfile(windower.addon_path .. 'lib/EB2Style.lua')
+    if style then
+        local ok, err = pcall(style)
+        if not ok then print('Silmaril EB2 style: ' .. tostring(err)) end
+    end
+end
