@@ -101,3 +101,115 @@ end
 
 restyle(get_sortie_window())
 restyle(get_sm_window())
+
+-- ---------------------------------------------------------------------------
+-- Window positions, remembered per character
+--
+-- The Silmaril app sends its own positions every time it connects. A box you
+-- dragged in game goes back to where you left it, unless the position set in
+-- the app has changed since then; in that case the app's new position is used.
+-- Saved in Silmaril\data\eb2_positions_<Name>.txt
+-- ---------------------------------------------------------------------------
+local WINDOWS = {
+    party  = get_sm_window(),
+    sortie = get_sortie_window(),
+    npc    = get_npc_window(),
+    result = get_result_window(),
+}
+-- Which boxes each app message moves
+local MOVED_BY = {silmaril = {'party', 'npc', 'result'}, sortie = {'sortie'}}
+
+local owner            -- character the saved positions belong to
+local saved   = {}     -- saved[key] = {x, y, app_x, app_y}
+local pending = {}     -- a moved box, waiting for it to stop moving
+local warned  = false
+
+local function positions_file()
+    return windower.addon_path .. 'data/eb2_positions_' .. owner .. '.txt'
+end
+
+local function save_positions()
+    local f = io.open(positions_file(), 'w')
+    if not f then
+        if not warned then print('Silmaril EB2 style: could not save window positions.') end
+        warned = true
+        return
+    end
+    for key, p in pairs(saved) do
+        f:write(('%s %d %d %d %d\n'):format(key, p.x, p.y, p.app_x, p.app_y))
+    end
+    f:close()
+end
+
+-- Loads the current character's positions. False while nobody is logged in.
+local function load_positions()
+    local name = get_player_name()
+    if not name or name == 'Unknown' then return false end
+    if name == owner then return true end
+
+    owner, saved, pending = name, {}, {}
+    local f = io.open(positions_file(), 'r')
+    if f then
+        for line in f:lines() do
+            local key, x, y, app_x, app_y = line:match('^(%a+) (%-?%d+) (%-?%d+) (%-?%d+) (%-?%d+)')
+            if key and WINDOWS[key] then
+                saved[key] = {x = tonumber(x), y = tonumber(y), app_x = tonumber(app_x), app_y = tonumber(app_y)}
+                WINDOWS[key]:pos(saved[key].x, saved[key].y)
+            end
+        end
+        f:close()
+    end
+    return true
+end
+
+local function position(key)
+    local x, y = WINDOWS[key]:pos()
+    return math.floor(x + 0.5), math.floor(y + 0.5)
+end
+
+-- Saves boxes that were dragged; unless forced, only once they have stopped moving
+local function check_positions(force)
+    local changed = false
+    for key, p in pairs(saved) do
+        local x, y = position(key)
+        if x == p.x and y == p.y then
+            pending[key] = nil
+        elseif force or (pending[key] and pending[key].x == x and pending[key].y == y) then
+            p.x, p.y, pending[key] = x, y, nil
+            changed = true
+        else
+            pending[key] = {x = x, y = y}
+        end
+    end
+    if changed then save_positions() end
+end
+
+local app_message = addon_commands
+function addon_commands(message)
+    local keys = MOVED_BY[message[3]]
+    if message[4] == 'command' then keys = nil end
+    local ready = keys and load_positions()
+    if ready then check_positions(true) end
+
+    app_message(message)
+    if not ready then return end
+
+    local changed = false
+    for _, key in ipairs(keys) do
+        local x, y = position(key)
+        local p = saved[key]
+        if p and p.app_x == x and p.app_y == y then
+            WINDOWS[key]:pos(p.x, p.y)
+        else
+            saved[key] = {x = x, y = y, app_x = x, app_y = y}
+            changed = true
+        end
+    end
+    if changed then save_positions() end
+end
+
+local draw_windows = update_display
+function update_display()
+    draw_windows()
+    if load_positions() then check_positions() end
+end

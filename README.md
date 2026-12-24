@@ -19,7 +19,12 @@ add `lua load SilmarilEB2` to `Windower\scripts\init.txt` after the line that lo
 ## Changing the look
 
 The font, size and colors are at the top of `style.lua`. Type `//lua reload silmaril` to see a change.
-The font is Grammara, with Arial as the fallback. Window positions are still set in the Silmaril app.
+The font is Grammara, with Arial as the fallback. 
+## Window positions
+
+Drag a box where you want it and it stays there across logins, reloads and restarts, separately for
+each character. Changing a box's position in the Silmaril app moves it to the app's new position.
+Positions are saved in `Silmaril\data\eb2_positions_<Name>.txt`.
 
 ## Uninstall
 
