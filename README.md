@@ -13,8 +13,22 @@ The addon adds a short hook to the end of `Silmaril\Silmaril.lua` (saving the or
 
 ## After a Silmaril update
 
-If the old look comes back, type `//lua load SilmarilEB2` again. To have it checked at every start,
-add `lua load SilmarilEB2` to `Windower\scripts\init.txt` after the line that loads Silmaril.
+A Silmaril update can remove the hook, which brings the old look back. To have this checked for you,
+add this line to `Windower\scripts\init.txt`, after the line that loads Silmaril:
+
+    lua load SilmarilEB2
+
+The check runs **once each time the game starts**, not constantly. If the hook is missing, the addon
+puts it back and reloads Silmaril. If the hook is there, it changes nothing. Either way it then
+unloads itself, so it won't show as loaded.
+
+Two cases the startup check doesn't cover:
+
+- **Silmaril updates while you are in game.** The old look appears the next time Silmaril reloads.
+  Type `//lua load SilmarilEB2` to fix it right away, or restart the game.
+- **An update changes Silmaril's drawing code.** The hook still goes back in, but the look may partly
+  break or show an error until `style.lua` is updated. Pull the latest version of this repo, then
+  type `//lua reload silmaril`.
 
 ## Changing the look
 
