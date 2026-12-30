@@ -1,3 +1,7 @@
+> [!CAUTION]
+> # 🛑 DO NOT CONTACT ME IN GAME ABOUT THIRD-PARTY CONTENT OR ADD-ONS 🛑
+> **This means no tells, no party chat, no linkshell chat. Do not bring it up in game at all.**
+
 # SilmarilEB2
 
 Gives [Silmaril](https://github.com/Mirdain/Silmaril)'s Sortie box and party box the look of
